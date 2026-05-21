@@ -269,9 +269,11 @@ function sendHint(ti){
     flashHintOnDisplay(CLIQUES[ti].emoji+' '+CLIQUES[ti].name,hs[hl]||'Keep going!');
 }
 function flashHintOnDisplay(team,text){playSFX('notify');var e=document.getElementById('d-hint-flash');document.getElementById('dhf-team').textContent='HINT → '+team;document.getElementById('dhf-text').textContent=text;e.classList.add('show');setTimeout(function(){e.classList.remove('show');},8000);}
-var prevHintLevel=0;
+var prevHintLevel=0,prevHintLayer='l1';
 function renderStudentHints(td){
     if(myTeamIndex<0||!td)return;var isL1=!td.layer1Done;var hl=isL1?(td.hintLevelL1||0):(td.hintLevelL2||0);
+    var curLayer=isL1?'l1':'l2';
+    if(curLayer!==prevHintLayer){prevHintLevel=0;prevHintLayer=curLayer;}
     if(hl>prevHintLevel&&currentMode==='student')playSFX('notify');prevHintLevel=hl;
     var hs=isL1?HINTS[myTeamIndex].l1:HINTS[myTeamIndex].l2;
     var cL1=document.getElementById('s-l1-hints'),cL2=document.getElementById('s-l2-hints');
@@ -327,7 +329,8 @@ if(!IS_DEMO){
         cachedTeams=teams;
         renderTeamCards(teams);renderTeacherTeams(teams);
         if(myTeamIndex>=0&&teams[myTeamIndex]){var mt=teams[myTeamIndex];var cw=document.getElementById('s-codeword-text');if(cw)cw.textContent=mt.codeWord||'';renderStudentHints(mt);
-        var di=CLIQUES[myTeamIndex].passTo;if(teams[di]&&teams[di].hallPassDelivered){var hp=document.getElementById('s-hp-received');if(hp)hp.style.display='block';}}
+        var senderIdx=-1;for(var si=0;si<5;si++){if(CLIQUES[si].passTo===myTeamIndex){senderIdx=si;break;}}
+        if(senderIdx>=0&&teams[senderIdx]&&teams[senderIdx].hallPassDelivered){var hp=document.getElementById('s-hp-received');if(hp)hp.style.display='block';}}
     });
     db.collection('wildcat-reactions').orderBy('ts','desc').limit(1).onSnapshot(function(snap){
         snap.docChanges().forEach(function(ch){if(ch.type==='added'&&currentMode==='display'){showFloatingEmoji(ch.doc.data().emoji);}});
