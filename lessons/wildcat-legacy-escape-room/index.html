@@ -329,6 +329,12 @@ if(!IS_DEMO){
         cachedTeams=teams;
         renderTeamCards(teams);renderTeacherTeams(teams);
         if(myTeamIndex>=0&&teams[myTeamIndex]){var mt=teams[myTeamIndex];var cw=document.getElementById('s-codeword-text');if(cw)cw.textContent=mt.codeWord||'';renderStudentHints(mt);
+        // Sync puzzle progress from Firestore (handles phone refresh)
+        if(currentPhase==='puzzles'&&currentMode==='student'){
+            if(mt.letterFound){document.getElementById('s-puzzle-layer1').style.display='none';document.getElementById('s-puzzle-codeword').style.display='none';document.getElementById('s-puzzle-layer2').style.display='none';document.getElementById('s-puzzle-done').style.display='block';}
+            else if(mt.layer1Done&&mt.hallPassDelivered){document.getElementById('s-puzzle-layer1').style.display='none';document.getElementById('s-puzzle-codeword').style.display='none';document.getElementById('s-puzzle-layer2').style.display='block';}
+            else if(mt.layer1Done){document.getElementById('s-puzzle-layer1').style.display='none';document.getElementById('s-puzzle-codeword').style.display='block';}
+        }
         var senderIdx=-1;for(var si=0;si<5;si++){if(CLIQUES[si].passTo===myTeamIndex){senderIdx=si;break;}}
         if(senderIdx>=0&&teams[senderIdx]&&teams[senderIdx].hallPassDelivered){var hp=document.getElementById('s-hp-received');if(hp)hp.style.display='block';}}
     });
