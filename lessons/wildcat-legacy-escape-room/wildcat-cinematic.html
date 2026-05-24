@@ -279,6 +279,8 @@ async function runTransmission(){
 
 document.getElementById('play-btn').addEventListener('click',function(){this.style.display='none';runTransmission();});
 document.addEventListener('keydown',function(e){if(e.code==='Space'&&!started){e.preventDefault();document.getElementById('play-btn').style.display='none';runTransmission();}});
+// Auto-start when inside iframe (loaded by the escape room app)
+if(window.self!==window.top){document.getElementById('play-btn').style.display='none';document.getElementById('static-screen').classList.add('hidden');setTimeout(function(){runTransmission();},1000);}
 </script>
 </body>
 </html>
