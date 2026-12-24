@@ -1,0 +1,38 @@
+Known by Name: Firestore rules
+
+Firebase Console > church-lessons > Firestore Database > Rules.
+Keep everything that is already there. Paste the block below on a new line
+right after the line that reads:
+    match /databases/{database}/documents {
+Then click Publish.
+
+    // ---- Known by Name (paste this block next to your existing match rules) ----
+    // Everything personal is encrypted on the phone before it gets here.
+    match /kbn-boards/{id} {
+      allow get: if true;
+      allow create, update: if id.size() >= 20
+        && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is bytes;
+      match /photos/{p} {
+        allow get, delete: if true;
+        allow create: if id.size() >= 20
+          && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is bytes
+          && request.resource.data.d.size() < 300000;
+      }
+    }
+    match /kbn-invites/{code} {
+      allow get: if true;
+      allow create: if code.size() == 12
+        && request.resource.data.keys().hasOnly(['w', 'k'])
+        && request.resource.data.w is string && request.resource.data.w.size() <= 80
+        && request.resource.data.k is string && request.resource.data.k.size() <= 200;
+      match /answers/{a} {
+        allow read, delete: if true;
+        allow create: if exists(/databases/$(database)/documents/kbn-invites/$(code))
+          && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is bytes
+          && request.resource.data.d.size() < 600000;
+      }
+    }
+    // ---- end Known by Name ----
